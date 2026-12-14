@@ -1,0 +1,32 @@
+{
+  "version": "0.3.0",
+  "build": "17",
+  "stage": "release-candidate",
+  "target": {
+    "os": "macOS",
+    "architecture": "arm64",
+    "minimumDeclared": "15.0"
+  },
+  "runtime": {
+    "nodeBaseline": "26.13.0",
+    "scope": "observed local runtime; wider matrix belongs to F2"
+  },
+  "defaults": {
+    "capture": false,
+    "automaticAI": false,
+    "provider": "ollama",
+    "storage": "ephemeral"
+  },
+  "excluded": [
+    "knowledge",
+    ".env",
+    ".brain",
+    "reports",
+    "transcripts",
+    "node_modules",
+    "build"
+  ],
+  "distributionReady": false,
+  "product": "Deixa",
+  "bundleIdentifier": "com.pierrondi.meetly.local"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "ggml-large-v3-turbo.bin",
+  "bytes": 1624555275,
+  "sha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+  "source": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin",
+  "sourceCommit": "5359861c739e955e79d9a303bcbc70fb988958b1",
+  "license": "MIT",
+  "verifiedAgainst": "local bytes and authoritative x-linked-etag/size on 2026-11-05",
+  "licenseEvidenceUrls": [
+    "https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+    "https://github.com/openai/whisper/blob/main/README.md",
+    "https://github.com/openai/whisper/blob/main/LICENSE"
+  ],
+  "licenseNotice": "Whisper-model.txt",
+  "licenseVerifiedOn": "2026-11-05",
+  "bundledVariant": {
+    "name": "ggml-large-v3-turbo-q8_0.bin",
+    "quantization": "q8_0",
+    "derivedFromSha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+    "bytes": 874188075,
+    "sha256": "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1",
+    "tool": "whisper-quantize (whisper.cpp 1.9.6, Homebrew)",
+    "reproducible": "mesmo sha256 em duas execucoes independentes (2026-12-11)",
+    "measured": "0.2.10: 40 clipes, 35/42 termos de dominio (fp16 36/42), controle 0%, 1,19 GB (fp16 1,94 GB)"
+  }
+}

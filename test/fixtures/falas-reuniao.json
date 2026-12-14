@@ -1,0 +1,244 @@
+{
+  "falas": [
+    {
+      "texto": "so pra eu entender hoje voces fecham o mes em quanto tempo",
+      "esperado": "question"
+    },
+    {
+      "texto": "quem ai fica dono de aprovar esse acesso",
+      "esperado": "question"
+    },
+    {
+      "texto": "da pra puxar esse dado direto do totvs",
+      "esperado": "question"
+    },
+    {
+      "texto": "quando voce fala volume alto estamos falando de quantos pedidos",
+      "esperado": "question"
+    },
+    {
+      "texto": "qual foi o principal motivo de voces trocarem de fornecedor",
+      "esperado": "question"
+    },
+    {
+      "texto": "voces querem colocar isso em producao ainda neste trimestre",
+      "esperado": "question"
+    },
+    {
+      "texto": "como o time confere se a nota bateu com o pedido",
+      "esperado": "question"
+    },
+    {
+      "texto": "tem algum ambiente de homologacao que a gente possa usar",
+      "esperado": "question"
+    },
+    {
+      "texto": "o contrato atual vence quando",
+      "esperado": "question"
+    },
+    {
+      "texto": "voce consegue me mostrar onde esse erro aparece",
+      "esperado": "question"
+    },
+    {
+      "texto": "o financeiro entra nessa decisao ou fica so com operacoes",
+      "esperado": "question"
+    },
+    {
+      "texto": "se eu mandar a proposta hoje quem precisa validar",
+      "esperado": "question"
+    },
+    {
+      "texto": "quanto custa pra voces manter esse processo manual",
+      "esperado": "question"
+    },
+    {
+      "texto": "por que esse relatorio precisa sair antes das oito",
+      "esperado": "question"
+    },
+    {
+      "texto": "ficou alguma parte da demo que voces querem rever",
+      "esperado": "question"
+    },
+    {
+      "texto": "eu fico com receio de liberar dado de cliente antes do juridico olhar",
+      "esperado": "objection"
+    },
+    {
+      "texto": "desse jeito a conta nao fecha porque o ganho projetado ta bem abaixo da mensalidade",
+      "esperado": "objection"
+    },
+    {
+      "texto": "a equipe ja ta no limite e uma implantacao agora pode travar a operacao",
+      "esperado": "objection"
+    },
+    {
+      "texto": "nao vejo como prometer dezembro sem nem ter o escopo fechado",
+      "esperado": "objection"
+    },
+    {
+      "texto": "o problema e depender de mais uma integracao que ninguem aqui sabe manter",
+      "esperado": "objection"
+    },
+    {
+      "texto": "pelo que apareceu na demo ainda falta o controle de alcada que a gente usa",
+      "esperado": "objection"
+    },
+    {
+      "texto": "trocar tudo de uma vez me parece um risco grande pro fechamento",
+      "esperado": "objection"
+    },
+    {
+      "texto": "esse prazo de suporte de quatro horas nao atende quando a planta para",
+      "esperado": "objection"
+    },
+    {
+      "texto": "eu nao compraria essa estimativa sem testar com a nossa base real",
+      "esperado": "objection"
+    },
+    {
+      "texto": "tem uma resistencia forte do comercial porque eles acabaram de migrar de crm",
+      "esperado": "objection"
+    },
+    {
+      "texto": "a proposta ficou acima do budget que foi aprovado pro ano",
+      "esperado": "objection"
+    },
+    {
+      "texto": "meu medo e o fornecedor terceirizar essa etapa e a gente perder visibilidade",
+      "esperado": "objection"
+    },
+    {
+      "texto": "manter senha compartilhada vai contra a politica de seguranca daqui",
+      "esperado": "objection"
+    },
+    {
+      "texto": "essa economia considera um volume que a gente ainda nao tem",
+      "esperado": "objection"
+    },
+    {
+      "texto": "nao da pra colocar o analista como ponto unico porque ele entra de ferias no meio do projeto",
+      "esperado": "objection"
+    },
+    {
+      "texto": "hoje a gente controla as renovacoes numa planilha que fica com compras",
+      "esperado": "claim"
+    },
+    {
+      "texto": "o power bi atualiza duas vezes por dia e sempre vem com uma defasagem",
+      "esperado": "claim"
+    },
+    {
+      "texto": "na ultima virada tivemos cento e vinte chamados em tres dias",
+      "esperado": "claim"
+    },
+    {
+      "texto": "a concorrente incluiu o treinamento sem cobrar horas adicionais",
+      "esperado": "claim"
+    },
+    {
+      "texto": "nosso ciclo de aprovacao passa por fiscal controladoria e diretoria",
+      "esperado": "claim"
+    },
+    {
+      "texto": "eu ouvi que essa ferramenta vai descontinuar o conector antigo no ano que vem",
+      "esperado": "claim"
+    },
+    {
+      "texto": "o time gasta perto de quarenta horas por mes conciliando esses arquivos",
+      "esperado": "claim"
+    },
+    {
+      "texto": "desde janeiro o cadastro de fornecedor e feito pelo service now",
+      "esperado": "claim"
+    },
+    {
+      "texto": "essa filial nao usa sap ela ainda roda no protheus",
+      "esperado": "claim"
+    },
+    {
+      "texto": "o piloto reduziu o tempo medio de atendimento de nove pra seis minutos",
+      "esperado": "claim"
+    },
+    {
+      "texto": "a base tem mais ou menos oitocentos mil registros ativos",
+      "esperado": "claim"
+    },
+    {
+      "texto": "o contrato atual permite reajuste so pelo ipca",
+      "esperado": "claim"
+    },
+    {
+      "texto": "quem faz a carga hoje e uma consultoria de campinas",
+      "esperado": "claim"
+    },
+    {
+      "texto": "no processo antigo toda excecao virava email pro gerente",
+      "esperado": "claim"
+    },
+    {
+      "texto": "a gente perdeu duas vendas no trimestre por demora na analise de credito",
+      "esperado": "claim"
+    },
+    {
+      "texto": "bom dia pessoal valeu por esperarem",
+      "esperado": "social"
+    },
+    {
+      "texto": "perfeito estamos na mesma pagina entao",
+      "esperado": "social"
+    },
+    {
+      "texto": "combinado eu mando o convite ainda hoje",
+      "esperado": "social"
+    },
+    {
+      "texto": "gente vou precisar sair cinco minutinhos antes",
+      "esperado": "social"
+    },
+    {
+      "texto": "beleza por mim pode seguir",
+      "esperado": "social"
+    },
+    {
+      "texto": "prazer falar com voces finalmente",
+      "esperado": "social"
+    },
+    {
+      "texto": "tranquilo sem problema nenhum",
+      "esperado": "social"
+    },
+    {
+      "texto": "otimo ficou bem claro aqui",
+      "esperado": "social"
+    },
+    {
+      "texto": "pessoal so avisando que a reuniao ta sendo gravada",
+      "esperado": "social"
+    },
+    {
+      "texto": "fechado quinta as duas entao",
+      "esperado": "social"
+    },
+    {
+      "texto": "valeu pela abertura e pela transparencia pessoal",
+      "esperado": "social"
+    },
+    {
+      "texto": "eu vou colocar o material na pasta depois da call",
+      "esperado": "social"
+    },
+    {
+      "texto": "show obrigado pela demonstracao",
+      "esperado": "social"
+    },
+    {
+      "texto": "desculpa o atraso a reuniao anterior estourou",
+      "esperado": "social"
+    },
+    {
+      "texto": "certo anotado aqui",
+      "esperado": "social"
+    }
+  ]
+}

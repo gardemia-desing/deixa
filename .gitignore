@@ -1,0 +1,14 @@
+node_modules/
+bin/
+.env
+.DS_Store
+*.log
+reports/
+transcripts/
+
+# Local release artifacts and signed binaries
+build/
+dist/
+
+# Pastas de trabalho criadas pelo botao "Mandar para agente" (fora do app nativo)
+.agentes/

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deixa — copiloto de reunião</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="top">
+    <header>
+      <div class="brand">
+        <span class="dot" id="live-dot" aria-hidden="true"></span>
+        <h1>Deixa</h1>
+        <p class="tagline">Transcreve sua call e te dá a resposta certa — tudo no seu Mac.</p>
+      </div>
+      <div class="controls">
+        <button id="autopilot" aria-pressed="false" title="Detecta uso do microfone em aplicativos de reunião. Também pode detectar outras atividades de áudio.">Piloto automático: desligado</button>
+        <button id="toggle" class="primary">Iniciar captura</button>
+        <button id="cancel-prepare" type="button" hidden>Cancelar</button>
+        <button id="agent-open" type="button" class="agent-open" aria-haspopup="dialog" title="Manda um pedido para o Claude Code, o Codex ou o Antigravity. Atalho: ⌘⇧A"><span class="agent-icon" aria-hidden="true">↗</span> Agente</button>
+        <button id="engine-toggle" type="button" class="engine-toggle" aria-haspopup="dialog" title="Alternar entre motor local e DeepSeek em sessão pública">Motor: Local</button>
+        <select id="meeting-mode" class="mode-select" aria-label="Modo da reunião" title="Ajusta a lente do Radar e do Conduzir">
+          <option value="geral">Reunião</option>
+          <option value="cliente">Cliente</option>
+          <option value="estudo">Estudo</option>
+        </select>
+        <button id="search-open" type="button" class="ghost" title="Buscar na transcrição, respostas e Radar (⌘K)" aria-label="Buscar na reunião">⌘K</button>
+        <div class="switches" role="group" aria-label="Recursos desta reunião">
+          <label class="switch" title="A Deixa responde sozinha quando a outra ponta faz uma pergunta. Vale só para esta reunião; começa desligado.">
+            <input type="checkbox" id="toggle-auto-answer" role="switch" /><span>Responder sozinho</span>
+          </label>
+          <label class="switch" title="A Deixa analisa a conversa e prepara cartões de assunto sozinha. Vale só para esta reunião; começa desligado.">
+            <input type="checkbox" id="toggle-radar" role="switch" /><span>Radar</span>
+          </label>
+          <label class="switch" title="Busca na sua base enquanto a conversa acontece. Local, sem IA.">
+            <input type="checkbox" id="toggle-context" role="switch" /><span>Contexto</span>
+          </label>
+          <label class="switch" title="Sugere perguntas cirúrgicas e pontes de assunto ao vivo. Vale só para esta reunião.">
+            <input type="checkbox" id="toggle-steering" role="switch" /><span>Conduzir</span>
+          </label>
+        </div>
+        <span id="status" class="status">carregando…</span>
+      </div>
+    </header>
+    <div id="alerts" class="alerts" hidden></div>
+    <div id="search-bar" class="search-bar" role="search" hidden>
+      <input id="search-input" type="search" placeholder="Buscar na transcrição, respostas e Radar…" aria-label="Buscar na reunião" autocomplete="off" />
+      <span id="search-count" class="meta"></span>
+      <button id="search-close" type="button" class="ghost" aria-label="Fechar busca">Fechar</button>
+    </div>
+    </div>
+
+    <main>
+      <section class="panel panel-transcript" aria-label="Transcrição ao vivo">
+        <div class="panel-head">
+          <h2>Transcrição</h2>
+          <div class="transcript-controls">
+            <div id="transcript-filter" class="filter-pills" role="group" aria-label="Filtrar falas">
+              <button type="button" class="ghost" data-filter="all" aria-pressed="true">Todos</button>
+              <button type="button" class="ghost" data-filter="remote" aria-pressed="false">Eles</button>
+              <button type="button" class="ghost" data-filter="me" aria-pressed="false">Eu</button>
+              <button type="button" class="ghost" data-filter="attachment" aria-pressed="false">Anexos</button>
+            </div>
+            <button id="attach-open" type="button" class="ghost" title="Anexar print ou arquivo à conversa (ou cole com ⌘V / arraste)">+ Anexar</button>
+            <input id="attach-file" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf,.md,.txt,.csv,.json" multiple hidden />
+            <button id="copy-transcript" type="button">Copiar transcrição</button>
+            <button id="resume-follow" type="button" hidden>Ir para recentes</button>
+            <label class="checkbox"><input type="checkbox" id="autoscroll" checked /> acompanhar</label>
+          </div>
+        </div>
+        <div id="attachments-strip" class="attachments-strip" aria-label="Anexos desta reunião" hidden></div>
+        <div id="review-banner" class="review-banner" role="status" hidden>
+          <div class="review-text">
+            <strong>Reunião encerrada</strong>
+            <span>A transcrição só existe nesta janela. Copie ou baixe a ata antes de começar outra.</span>
+            <span>Salvar na base guarda decisões e compromissos — nunca a transcrição.</span>
+          </div>
+          <div class="review-actions">
+            <button id="review-copy" type="button">Copiar ata</button>
+            <a id="review-download" class="ghost" href="/api/ata" download>Baixar ata</a>
+            <button id="review-save" type="button">Salvar na base</button>
+            <button id="review-agent" type="button" aria-haspopup="dialog">Mandar para agente</button>
+            <button id="review-new" type="button">Nova reunião</button>
+          </div>
+        </div>
+        <p id="transcript-empty" class="transcript-empty">Inicie a captura para acompanhar a conversa.</p>
+        <div id="transcript" class="transcript" role="log" aria-live="polite" aria-label="Falas da reunião" tabindex="0"></div>
+        <div id="selection-bar" class="selection-bar" role="toolbar" aria-label="Ações sobre a seleção" hidden>
+          <span id="selection-count" class="meta"></span>
+          <div class="selection-actions">
+            <button type="button" class="ghost" data-sel-action="insight">Insight</button>
+            <button type="button" class="ghost" data-sel-action="answer">Responder</button>
+            <button type="button" class="ghost" data-sel-action="rebut">Rebater</button>
+            <button type="button" class="ghost" data-sel-action="visual">Diagrama</button>
+            <button type="button" class="ghost" data-sel-action="brief">Cartão</button>
+            <button type="button" class="ghost" data-sel-action="ask-custom">Pedir…</button>
+            <button type="button" class="ghost" data-sel-action="agent">Agente</button>
+            <button type="button" class="ghost" data-sel-action="clear" aria-label="Limpar seleção">×</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Resposta sugerida">
+        <div class="panel-head">
+          <h2>Resposta</h2>
+          <span class="head-tools">
+            <button id="copy-answer" type="button" class="ghost" title="Copia só o texto da resposta, sem selo nem rótulo">copiar</button>
+            <a id="export-answers" class="ghost" href="/api/respostas" download title="Baixa só as respostas em Markdown" aria-label="Exportar respostas em Markdown">exportar</a>
+          </span>
+        </div>
+        <div id="answer-meta" class="meta answer-meta"></div>
+        <div id="visuals-rail" class="visuals-rail" aria-label="Diagramas gerados" hidden></div>
+        <article id="answer" class="answer" aria-label="Texto da resposta" tabindex="0"></article>
+        <div id="kb-empty" class="kb-empty" hidden>
+          <strong id="kb-empty-title"></strong>
+          <span id="kb-empty-text"></span>
+          <div class="kb-empty-actions">
+            <button id="kb-open" type="button" hidden>Abrir pasta</button>
+            <button id="kb-reload" type="button">Recarregar base</button>
+          </div>
+        </div>
+        <div id="ask-presets" class="presets" role="group" aria-label="Ações rápidas">
+          <button type="button" class="ghost" data-preset="steer" title="Sugerir o próximo movimento ou pergunta cirúrgica">O que perguntar</button>
+          <button type="button" class="ghost" data-preset="insight" title="Gerar insight tático do momento ou da seleção">Insight agora</button>
+          <button type="button" class="ghost" data-preset="visual" title="Criar um diagrama ou quadro executivo rápido para mostrar na call">Diagrama</button>
+          <button type="button" class="ghost" data-preset="rebut" title="Ajudar a responder uma objeção da outra ponta">Rebater objeção</button>
+          <button type="button" class="ghost" data-preset="summarize" title="Resumir o que foi alinhado até agora">Resumir</button>
+        </div>
+        <div id="ask-context-chip" class="ask-context-chip" hidden>
+          <span id="ask-context-text"></span>
+          <button id="ask-context-clear" type="button" class="ghost" aria-label="Remover seleção anexada">×</button>
+        </div>
+        <form id="ask-form" class="ask">
+          <input
+            id="ask-input"
+            type="text"
+            placeholder="Pergunte algo…" title="Vazio = a última fala deles"
+            aria-label="Perguntar ao copiloto. Vazio responde à última fala deles."
+            autocomplete="off"
+          />
+          <button id="ask-submit" type="submit">Responder</button>
+        </form>
+      </section>
+
+      <section class="panel panel-radar" aria-label="Radar da reunião">
+        <div class="panel-head">
+          <h2>Radar</h2>
+          <span class="head-tools">
+            <button id="collapse-cards" type="button" class="ghost" title="Encolher ou expandir os cartões de assunto">encolher tudo</button>
+            <span id="radar-meta" class="meta"></span>
+          </span>
+        </div>
+        <div class="radar-tools">
+          <button id="copy-minutes" type="button" class="ghost" title="Copia a ata em Markdown (só por pedido seu; nada é gravado em disco)">copiar ata</button>
+          <a id="download-minutes" class="ghost" href="/api/ata" download title="Baixa a ata em Markdown">baixar ata</a>
+        </div>
+
+        <p id="radar-note" class="radar-note" role="alert" hidden></p>
+
+        <div id="radar-body" class="radar-body" role="region" aria-label="Cartões de assunto e resumo da reunião" tabindex="0">
+          <button id="new-card" type="button" class="new-card" hidden>novo cartão ↑</button>
+          <button id="insights-summary" type="button" class="ghost insights-summary" hidden></button>
+          <div id="radar-brief-card" class="radar-section radar-brief">
+            <div class="radar-subhead">
+              <h3>Tema e foco</h3>
+              <span id="radar-readiness" class="pill readiness-cold">Sem contexto</span>
+            </div>
+            <form id="radar-brief-form" class="brief-inputs">
+              <input id="radar-theme" type="text" maxlength="240" placeholder="Tema da reunião (ex.: arquitetura de filas)" aria-label="Tema da reunião" autocomplete="off" />
+              <div class="brief-row">
+                <input id="radar-goal" type="text" maxlength="240" placeholder="Objetivo (ex.: fechar escopo e dono)" aria-label="Objetivo da reunião" autocomplete="off" />
+                <button type="submit" class="ghost">Salvar</button>
+              </div>
+            </form>
+          </div>
+          <div id="radar-clarify" class="radar-section radar-clarify" role="status" hidden>
+            <div class="radar-subhead">
+              <h3>Radar precisa de contexto</h3>
+              <span class="head-tools">
+                <button id="radar-clarify-skip" type="button" class="ghost">Ignorar</button>
+                <button id="radar-clarify-mute" type="button" class="ghost" title="Não perguntar novamente nesta reunião">Silenciar</button>
+              </span>
+            </div>
+            <p id="radar-clarify-q" class="clarify-q"></p>
+            <p id="radar-clarify-why" class="clarify-why"></p>
+            <div id="radar-clarify-opts" class="chips"></div>
+            <div class="brief-row">
+              <input id="radar-clarify-input" type="text" maxlength="240" placeholder="Ou responda em uma frase curta…" aria-label="Responder calibração do Radar" autocomplete="off" />
+              <button id="radar-clarify-send" type="button" class="ghost">Enviar</button>
+            </div>
+          </div>
+          <div id="steer-section" class="radar-section">
+            <div class="radar-subhead">
+              <h3>Conduzir</h3>
+              <button id="steer-now" type="button" class="ghost" title="Sugerir agora a próxima pergunta e ponte de assunto">Atualizar</button>
+            </div>
+            <div id="steer-body"></div>
+          </div>
+          <div id="signals-section" class="radar-section" hidden>
+            <h3>Sinais ao vivo</h3>
+            <div id="signals-list" class="signals-list"></div>
+          </div>
+          <div id="context-section" class="radar-section" role="group" aria-labelledby="context-title">
+            <h3 id="context-title">Contexto agora</h3>
+            <p id="context-text" class="placeholder"></p>
+            <div id="context-list" class="ctx-list"></div>
+            <button id="context-more" type="button" class="ghost ctx-more" aria-expanded="false" hidden></button>
+          </div>
+          <div class="radar-section">
+            <h3>Cartões de assunto</h3>
+            <div id="briefings" class="briefings">
+              <p class="placeholder">
+                Conforme os assuntos aparecem na conversa, o cartão de assunto para falar deles com
+                propriedade é preparado aqui — antes de perguntarem.
+              </p>
+            </div>
+          </div>
+
+          <div id="insights-section" class="radar-section">
+            <h3>O que a reunião já produziu</h3>
+            <div id="insights" class="insights">
+              <p class="placeholder">Decisões, compromissos, perguntas em aberto e riscos aparecem aqui.</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="brief-status" class="form-note" role="status" hidden></p>
+        <form id="brief-form" class="ask">
+          <input id="brief-input" type="text" placeholder="Assunto ou tema (ex: streaming)" aria-label="Preparar cartão ou fixar tema" autocomplete="off" />
+          <button id="brief-add-topic" type="button" class="ghost" title="Adicionar e fixar este tema no Radar">+ Tema</button>
+          <button id="brief-submit" type="submit">Preparar</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <span id="config-line"></span>
+    </footer>
+
+    <dialog id="agent-dialog" class="agent-dialog" aria-labelledby="agent-title">
+      <form id="agent-form" method="dialog" novalidate>
+        <div class="dialog-head">
+          <h2 id="agent-title">Mandar para agente</h2>
+          <button id="agent-close" type="button" class="ghost" aria-label="Fechar">Fechar</button>
+        </div>
+        <div class="dialog-body" id="agent-body" tabindex="0" role="region" aria-label="Pedido para o agente">
+          <p id="agent-config-error" class="form-note" role="status" hidden></p>
+          <fieldset class="agent-field">
+            <legend>Agente</legend>
+            <div id="agent-choices" class="agent-choices"></div>
+          </fieldset>
+          <div class="agent-field">
+            <label for="agent-instruction">O que você quer que ele faça</label>
+            <textarea id="agent-instruction" rows="4" maxlength="4000" required placeholder="Ex.: monte uma proposta com o que combinamos"></textarea>
+            <span id="agent-counter" class="agent-counter" aria-live="off">0/4000</span>
+          </div>
+          <fieldset class="agent-field">
+            <legend>Levar junto</legend>
+            <label class="check"><input type="checkbox" id="agent-inc-radar" /><span>Resumo do Radar <em data-empty="radar"></em></span></label>
+            <label class="check"><input type="checkbox" id="agent-inc-answers" /><span>Respostas do copiloto <em data-empty="answers"></em></span></label>
+            <label class="check"><input type="checkbox" id="agent-inc-transcript" /><span>Últimas falas
+              <input type="number" id="agent-minutes" min="1" max="60" value="5" inputmode="numeric" aria-label="Minutos de fala" /> min <em data-empty="transcript"></em></span></label>
+            <label class="check"><input type="checkbox" id="agent-inc-context" /><span>Referências do Contexto agora <em data-empty="context"></em></span></label>
+          </fieldset>
+          <fieldset class="agent-field">
+            <legend>Pasta</legend>
+            <div id="agent-workspaces" class="agent-choices"></div>
+          </fieldset>
+          <div class="agent-field">
+            <button id="agent-preview-button" type="button">Ver o que vai</button>
+          </div>
+          <div id="agent-preview" class="agent-preview" hidden>
+            <p id="agent-notes" class="agent-notes"></p>
+            <h3>Pedido ao agente</h3>
+            <pre id="agent-prompt" tabindex="0" aria-label="Pedido que o agente vai receber"></pre>
+            <div id="agent-context-block">
+              <h3>CONTEXTO.md</h3>
+              <pre id="agent-context" tabindex="0" aria-label="Conteúdo do arquivo CONTEXTO.md"></pre>
+            </div>
+          </div>
+          <div id="agent-egress" class="agent-egress" hidden>
+            <p id="agent-egress-text"></p>
+            <label class="check"><input type="checkbox" id="agent-accept" /><span>Entendo e quero enviar</span></label>
+          </div>
+          <p id="agent-error" class="agent-error" role="alert" hidden></p>
+        </div>
+        <div class="dialog-foot">
+          <button id="agent-cancel" type="button">Cancelar</button>
+          <button id="agent-launch" type="button" class="primary" disabled>Abrir no Terminal</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="selection-popover" class="selection-popover" role="toolbar" aria-label="Ações para o texto selecionado" hidden>
+      <button type="button" class="ghost" data-pop-action="insight">Insight</button>
+      <button type="button" class="ghost" data-pop-action="answer">Responder</button>
+      <button type="button" class="ghost" data-pop-action="steer">Conduzir</button>
+      <button type="button" class="ghost" data-pop-action="visual">Diagrama</button>
+      <button type="button" class="ghost" data-pop-action="ask-custom">Perguntar…</button>
+    </div>
+
+    <dialog id="engine-dialog" class="agent-dialog" aria-labelledby="engine-dialog-title">
+      <div class="dialog-head">
+        <h2 id="engine-dialog-title">Motor de IA desta reunião</h2>
+        <button id="engine-close" type="button" class="ghost" aria-label="Fechar">Fechar</button>
+      </div>
+      <div class="dialog-body">
+        <p id="engine-status-text" class="agent-notes"></p>
+        <div class="agent-egress">
+          <p><strong>Segurança do DeepSeek:</strong> este motor usa modelo remoto. Ative somente para reuniões públicas ou sem dados confidenciais de clientes e sem segredos.</p>
+          <p>Notas em <code>confidencial/</code> ficam bloqueadas automaticamente, credenciais faladas são redigidas e qualquer falha volta para o motor local.</p>
+          <label class="check"><input type="checkbox" id="engine-confirm-check" /><span>Confirmo que esta sessão é pública e sem dados confidenciais</span></label>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button id="engine-back-local" type="button" hidden>Voltar para Local</button>
+        <button id="engine-activate" type="button" class="primary" disabled>Ativar DeepSeek nesta sessão</button>
+      </div>
+    </dialog>
+
+    <dialog id="visual-dialog" class="visual-dialog" aria-labelledby="visual-stage-title">
+      <div class="dialog-head">
+        <h2 id="visual-stage-title">Diagrama</h2>
+        <div class="head-tools">
+          <button id="visual-theme-toggle" type="button" class="ghost">Tema claro</button>
+          <button id="visual-copy-png" type="button" class="ghost">Copiar PNG</button>
+          <a id="visual-download-svg" class="ghost" href="#" download="diagrama-deixa.svg">Baixar SVG</a>
+          <button id="visual-open-window" type="button" class="ghost" hidden>Janela limpa</button>
+          <button id="visual-close" type="button" class="ghost">Fechar</button>
+        </div>
+      </div>
+      <div id="visual-stage-canvas" class="visual-stage-canvas" tabindex="0" aria-label="Área do diagrama"></div>
+      <form id="visual-refine-form" class="ask">
+        <input id="visual-refine-input" type="text" maxlength="400" placeholder="Ajustar visual (ex.: simplifique para 4 caixas, destaque riscos)…" aria-label="Ajustar diagrama" autocomplete="off" />
+        <button id="visual-refine-submit" type="submit">Ajustar</button>
+      </form>
+    </dialog>
+
+    <div class="toasts" aria-label="Mensagens">
+      <div id="toasts-info" role="status" aria-live="polite"></div>
+      <div id="toasts-error" role="alert"></div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

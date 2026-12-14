@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "maxBytes": 3000000,
+  "maxFiles": 400,
+  "intervalMinutes": 5,
+  "sources": [
+    {
+      "name": "minha-pasta",
+      "path": "~/Documents/Obsidian Vault/Sua Pasta",
+      "confidential": true,
+      "include": ["*"],
+      "exclude": ["Rascunhos"],
+      "maxFiles": 150,
+      "maxBytes": 1200000
+    }
+  ]
+}

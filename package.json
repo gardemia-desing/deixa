@@ -1,0 +1,53 @@
+{
+  "name": "deixa",
+  "version": "0.3.0",
+  "license": "MIT",
+  "author": "Paulo Pierrondi <https://pierrondi.dev>",
+  "homepage": "https://pierrondi.dev/downloads/deixa",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/paulopierrondi/deixa.git"
+  },
+  "keywords": [
+    "macos",
+    "meeting-copilot",
+    "local-first",
+    "whisper",
+    "ollama",
+    "deepseek",
+    "privacy",
+    "screencapturekit",
+    "obsidian",
+    "svg-diagrams"
+  ],
+  "type": "module",
+  "description": "Copiloto de reuni\u00f5es: transcri\u00e7\u00e3o local ef\u00eamera e respostas sustentadas por evid\u00eancias",
+  "engines": {
+    "node": ">=26.13.0 <27"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "capture:build": "make build",
+    "doctor": "node scripts/doctor.js",
+    "release:check": "node scripts/release-manifest.js --check"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.71.0"
+  },
+  "files": [
+    "src/",
+    "web/",
+    "capture/",
+    "macos/",
+    "models/",
+    "Makefile",
+    "scripts/release-manifest.js",
+    "scripts/verify-model.js",
+    "scripts/doctor.js",
+    "release.json",
+    "README.md",
+    "scripts/build-macos.py",
+    "licenses/"
+  ]
+}

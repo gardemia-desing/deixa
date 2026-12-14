@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "workspaceRoot": "~/Documents/Agentes",
+  "workspaces": [
+    {
+      "label": "Meu projeto",
+      "path": "~/Projetos/meu-projeto"
+    }
+  ],
+  "agents": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "command": "claude",
+      "args": [
+        "{prompt}"
+      ]
+    },
+    {
+      "id": "codex",
+      "label": "Codex",
+      "command": "codex",
+      "args": [
+        "{prompt}"
+      ]
+    },
+    {
+      "id": "antigravity",
+      "label": "Antigravity",
+      "command": "agy",
+      "args": [
+        "-i",
+        "{prompt}"
+      ]
+    }
+  ]
+}
