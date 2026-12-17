@@ -7,7 +7,7 @@ export const PRESETS = {
   anthropic: { kind: 'anthropic', baseUrl: 'https://api.anthropic.com', model: '', apiKeyEnv: 'ANTHROPIC_API_KEY' },
   openai: { kind: 'openai', baseUrl: 'https://api.openai.com/v1', model: '', apiKeyEnv: 'OPENAI_API_KEY', tokenParam: 'max_completion_tokens' },
   deepseek: { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: '', apiKeyEnv: 'DEEPSEEK_API_KEY', tokenParam: 'max_tokens', reasoningHeadroom: 1200 },
-  'deepseek-flash': { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', apiKeyEnv: 'DEEPSEEK_API_KEY', tokenParam: 'max_tokens', reasoningHeadroom: 0 },
+  'deepseek-flash': { kind: 'openai', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', apiKeyEnv: 'DEEPSEEK_API_KEY', tokenParam: 'max_tokens', reasoningHeadroom: 0, reasoningEffort: 'none' },
   zai: { kind: 'openai', baseUrl: 'https://api.z.ai/api/paas/v4', model: '', apiKeyEnv: 'ZAI_API_KEY', tokenParam: 'max_tokens' },
   // reasoning_effort none: o gemma4 pensa antes de responder e nada chegava em 30 s (0.2.4);
   // o llama aceita o campo e ignora.

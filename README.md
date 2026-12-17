@@ -5,11 +5,11 @@
 [![CI](https://github.com/paulopierrondi/deixa/actions/workflows/ci.yml/badge.svg)](https://github.com/paulopierrondi/deixa/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![macOS 15+ Apple Silicon](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon-black.svg)](#installation)
-[![Node 26](https://img.shields.io/badge/Node.js-26%2B-339933.svg)](#build-from-source)
+[![Node 22+](https://img.shields.io/badge/Node.js-22%2B-339933.svg)](#option-c--build--run-from-source)
 
 > *Português:* A **Deixa** transcreve sua call localmente (Whisper Large v3 Turbo), consulta suas notas/Obsidian sem mandar dados privados para a nuvem, lê prints por OCR offline e gera insights, perguntas táticas e diagramas SVG limpos para mostrar durante a reunião.
 
-![Deixa 0.3.0 — Live transcript selection, inline OCR screenshot, pure-SVG flowchart, dual-engine badges, and calibrated Radar](docs/media/deixa-0.3-desktop.png)
+![Deixa 0.3.0 — 14-second walkthrough: local Whisper + Gemma 4 call overlay, offline Apple Vision OCR, secure dual-engine, and pure-SVG clean stage window](docs/media/deixa-demo.gif)
 
 ---
 
@@ -83,8 +83,17 @@ flowchart LR
 
 ## Installation
 
-### Option A — Signed & Notarized macOS App (Apple Silicon, macOS 15+)
-Download the notarized DMG directly from:
+### Option A — Homebrew Cask (Fastest, Apple Silicon, macOS 15+)
+
+```bash
+brew install --cask paulopierrondi/tap/deixa
+```
+
+Installs the Apple-notarized `Deixa.app` verified against `SHA256SUMS` from [GitHub Releases](https://github.com/paulopierrondi/deixa/releases).
+
+### Option B — Signed & Notarized macOS DMG
+
+Download directly from:
 - **[GitHub Releases](https://github.com/paulopierrondi/deixa/releases)**
 - **[pierrondi.dev/downloads/deixa](https://pierrondi.dev/downloads/deixa)**
 
@@ -95,9 +104,9 @@ Drag **Deixa.app** to `/Applications`, open it, and grant Microphone + Screen/Au
 > ollama pull gemma4:12b-it-qat
 > ```
 
-### Option B — Build & Run from Source
+### Option C — Build & Run from Source
 
-Requires **macOS 15+ (Apple Silicon)**, **Node.js 26+**, **Xcode Command Line Tools**, and **`whisper.cpp`** (`brew install whisper-cpp` or your own compiled `whisper-server`).
+Requires **macOS 15+ (Apple Silicon)**, **Node.js 22 LTS or 26+**, **Xcode Command Line Tools**, and **`whisper.cpp`** (`brew install whisper-cpp` or your own compiled `whisper-server`).
 
 ```bash
 git clone https://github.com/paulopierrondi/deixa.git
@@ -139,7 +148,7 @@ DEEPSEEK_API_KEY="your-key" ./scripts/set-keychain-deepseek.sh
 ## Verification & Development
 
 ```bash
-npm test              # 479 unit & integration tests (node:test)
+npm test              # 481 unit & integration tests (node:test, Node 22 LTS & 26+)
 npm run release:check # Validates manifest alignment and public-content rules
 ```
 

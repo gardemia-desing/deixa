@@ -25,7 +25,7 @@ export async function extractInsights(engine, transcript, { maxCycles, timeoutMs
   const step = Math.max(1, engine.config.windowSegments);
   let timedOut = false;
   let timer;
-  const deadline = new Promise((resolve) => { timer = setTimeout(() => { timedOut = true; resolve(); }, timeoutMs); timer.unref?.(); });
+  const deadline = new Promise((resolve) => { timer = setTimeout(() => { timedOut = true; resolve(); }, timeoutMs); });
   try {
     for (let cycle = 0; cycle < maxCycles && engine.consumedCount(transcript) < transcript.length; cycle++) {
       const before = engine.consumedCount(transcript);

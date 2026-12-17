@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EgressGuard, findSensitiveMatch, loadSensitiveTerms, redactForRemote } from '../src/egress-guard.js';
+import { EgressGuard, findSensitiveMatch, isValidCnpj, isValidCpf, loadSensitiveTerms, redactForRemote } from '../src/egress-guard.js';
 
 test('EgressGuard bloqueia qualquer trecho de knowledge/confidencial/ antes da rede', () => {
   const guard = new EgressGuard({ terms: [] });
@@ -46,4 +46,26 @@ test('redactForRemote redige credenciais coladas e senhas faladas preservando te
   assert.match(out.text, /filas assincronas/);
   assert.match(out.text, /podemos seguir/);
   assert.doesNotMatch(out.text, new RegExp(`Xk9pQ2mZ7vL|${'ghp'}_`));
+});
+
+test('redactForRemote redige CPF e CNPJ (formatados e crus validos) sem falso positivo em IDs/timestamps', () => {
+  assert.equal(isValidCpf('52998224725'), true);
+  assert.equal(isValidCpf('12345678901'), false);
+  assert.equal(isValidCnpj('11222333000181'), true);
+  assert.equal(isValidCnpj('11222333000180'), false);
+
+  const input = [
+    '- eles: o CPF formatado e 123.456.789-00 e o CNPJ e 11.222.333/0001-81',
+    '- eu: sem pontos fica 52998224725 e empresa 11222333000181',
+    '- eles: protocolo 12345678901 e timestamp 1734440000000 seguem publicos',
+  ].join('\n');
+  const guard = new EgressGuard({ terms: [] });
+  const checked = guard.prepare({ system: 's', user: input });
+  assert.equal(checked.allowed, true);
+  assert.equal(checked.redacted, 4);
+  assert.match(checked.prompt.user, /\[CPF redigido\]/);
+  assert.match(checked.prompt.user, /\[CNPJ redigido\]/);
+  assert.doesNotMatch(checked.prompt.user, /123\.456\.789-00|11\.222\.333\/0001-81|52998224725|11222333000181/);
+  assert.match(checked.prompt.user, /12345678901/);
+  assert.match(checked.prompt.user, /1734440000000/);
 });

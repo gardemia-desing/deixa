@@ -41,9 +41,58 @@ export function findSensitiveMatch(text, terms) {
   return false;
 }
 
+const FORMATTED_CNPJ = /(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g;
+const FORMATTED_CPF = /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/g;
+const RAW_CNPJ = /(?<!\d)\d{14}(?!\d)/g;
+const RAW_CPF = /(?<!\d)\d{11}(?!\d)/g;
+
+function calcMod11(digits, weights) {
+  let sum = 0;
+  for (let i = 0; i < weights.length; i += 1) sum += Number(digits[i]) * weights[i];
+  const rem = sum % 11;
+  return rem < 2 ? 0 : 11 - rem;
+}
+
+/** Valida digitos verificadores de CPF (11 digitos) para evitar falsos positivos em IDs. */
+export function isValidCpf(raw) {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+  const d1 = calcMod11(digits, [10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  const d2 = calcMod11(digits, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  return d1 === Number(digits[9]) && d2 === Number(digits[10]);
+}
+
+/** Valida digitos verificadores de CNPJ (14 digitos) para evitar falsos positivos em timestamps/IDs. */
+export function isValidCnpj(raw) {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (digits.length !== 14 || /^(\d)\1{13}$/.test(digits)) return false;
+  const d1 = calcMod11(digits, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  const d2 = calcMod11(digits, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+  return d1 === Number(digits[12]) && d2 === Number(digits[13]);
+}
+
+/** Redige CPF e CNPJ (formatados sempre; sequencias cruas apenas quando validas em mod-11). */
+export function redactTaxIds(line) {
+  let count = 0;
+  let out = String(line ?? '');
+  out = out.replace(FORMATTED_CNPJ, () => { count += 1; return '[CNPJ redigido]'; });
+  out = out.replace(FORMATTED_CPF, () => { count += 1; return '[CPF redigido]'; });
+  out = out.replace(RAW_CNPJ, match => {
+    if (!isValidCnpj(match)) return match;
+    count += 1;
+    return '[CNPJ redigido]';
+  });
+  out = out.replace(RAW_CPF, match => {
+    if (!isValidCpf(match)) return match;
+    count += 1;
+    return '[CPF redigido]';
+  });
+  return { text: out, count };
+}
+
 /**
- * Redige credenciais e senhas faladas linha a linha antes de qualquer envio remoto.
- * Reaproveita as heuristicas ja testadas da Deixa (containsSecret + spokenCredential).
+ * Redige credenciais, senhas faladas e documentos fiscais (CPF/CNPJ) linha a linha
+ * antes de qualquer envio remoto. Reaproveita containsSecret + spokenCredential.
  */
 export function redactForRemote(text) {
   const lines = String(text ?? '').split('\n');
@@ -53,9 +102,13 @@ export function redactForRemote(text) {
     const { drop, expectValue } = spokenCredential(line);
     const shouldDrop = drop || suspectNext || containsSecret(line);
     suspectNext = expectValue;
-    if (!shouldDrop) return line;
-    redacted += 1;
-    return '[conteúdo sensível redigido]';
+    if (shouldDrop) {
+      redacted += 1;
+      return '[conteúdo sensível redigido]';
+    }
+    const tax = redactTaxIds(line);
+    redacted += tax.count;
+    return tax.text;
   });
   return { text: kept.join('\n'), redacted };
 }
