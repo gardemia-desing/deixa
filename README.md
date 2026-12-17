@@ -2,6 +2,7 @@
 
 **Local-first macOS meeting copilot: no bot joins your call, zero cloud recording — grounded live answers from your own notes, Apple Vision OCR screenshots, tactical follow-up questions, and clean SVG diagrams you can screen-share mid-call.**
 
+[![CI](https://github.com/paulopierrondi/deixa/actions/workflows/ci.yml/badge.svg)](https://github.com/paulopierrondi/deixa/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![macOS 15+ Apple Silicon](https://img.shields.io/badge/macOS-15%2B%20Apple%20Silicon-black.svg)](#installation)
 [![Node 26](https://img.shields.io/badge/Node.js-26%2B-339933.svg)](#build-from-source)
@@ -138,11 +139,11 @@ DEEPSEEK_API_KEY="your-key" ./scripts/set-keychain-deepseek.sh
 ## Verification & Development
 
 ```bash
-npm test              # 470+ unit & integration tests (node:test)
+npm test              # 479 unit & integration tests (node:test)
 npm run release:check # Validates manifest alignment and public-content rules
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [DESIGN.md](DESIGN.md), and [CLAUDE.md](CLAUDE.md) before opening a pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [DESIGN.md](DESIGN.md), and [CLAUDE.md](CLAUDE.md) before opening a pull request.
 
 ---
 

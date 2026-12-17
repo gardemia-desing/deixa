@@ -1,7 +1,7 @@
 {
   "version": "0.3.0",
   "build": "17",
-  "stage": "release-candidate",
+  "stage": "stable",
   "target": {
     "os": "macOS",
     "architecture": "arm64",
