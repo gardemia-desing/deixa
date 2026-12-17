@@ -105,6 +105,8 @@ Drag **Deixa.app** to `/Applications`, open it, and grant Microphone + Screen/Au
 > ```bash
 > ollama pull gemma4:12b-it-qat
 > ```
+>
+> First time on Apple Silicon, or the local model is not answering? See [Ollama troubleshooting](docs/OLLAMA_TROUBLESHOOTING.md).
 
 ### Option C — Build & Run from Source
 
