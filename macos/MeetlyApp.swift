@@ -89,6 +89,8 @@ final class MeetlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDe
     private func makeMenu() {
         let bar = NSMenu()
         bar.addItem(submenu(title: "Deixa") { menu in
+            menu.addItem(withTitle: "Sobre a Deixa", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+            menu.addItem(.separator())
             menu.addItem(withTitle: "Abrir com o Mac", action: #selector(enableLogin), keyEquivalent: "")
             menu.addItem(withTitle: "Não abrir com o Mac", action: #selector(disableLogin), keyEquivalent: "")
             menu.addItem(.separator())
@@ -123,8 +125,14 @@ final class MeetlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDe
             menu.addItem(withTitle: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         }
         bar.addItem(windowItem)
+        let helpItem = submenu(title: "Ajuda") { menu in
+            menu.addItem(withTitle: "Abrir no GitHub (MIT)", action: #selector(openGitHubRepo), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "Reportar problema (Issue)", action: #selector(openGitHubIssues), keyEquivalent: "").target = self
+        }
+        bar.addItem(helpItem)
         NSApp.mainMenu = bar
         NSApp.windowsMenu = windowItem.submenu
+        NSApp.helpMenu = helpItem.submenu
     }
 
     private func submenu(title: String, build: (NSMenu) -> Void) -> NSMenuItem {
@@ -153,6 +161,18 @@ final class MeetlyApp: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUIDe
     @objc private func disableLogin() {
         do { try SMAppService.mainApp.unregister() }
         catch { showError("Não foi possível alterar a abertura com o Mac: \(error.localizedDescription)") }
+    }
+
+    @objc private func openGitHubRepo() {
+        if let url = URL(string: "https://github.com/paulopierrondi/deixa") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @objc private func openGitHubIssues() {
+        if let url = URL(string: "https://github.com/paulopierrondi/deixa/issues/new/choose") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     // MARK: - Keychain (chave DeepSeek somente em memoria, nunca em disco)

@@ -472,9 +472,18 @@ export class AgentService {
     this.snapshots.set(id, { id, agent: input.agent, instruction: input.instruction, prompt, context: built.markdown, workspace: input.workspace, name, parent: workspace ? join(workspace.path, '.deixa') : this.workspaceRoot,
       meetingContent: built.markdown !== '', sessionId: data.sessionId ?? '', startedAt: data.startedAt ?? null, createdAt: now, expiresAt: now + LIMITS.snapshotMs });
     while (this.snapshots.size > LIMITS.maxSnapshots) this.snapshots.delete(this.snapshots.keys().next().value);
+    const targetLabel = workspace ? `${workspace.label}/.deixa/${name}` : `agentes/${name}`;
+    const files = ['PEDIDO.md', 'PROMPT.txt', ...(built.markdown ? [CONTEXT_FILE] : []), SCRIPT_FILE];
+    const persistence = {
+      folder: targetLabel,
+      files,
+      retention: 'manual_cleanup',
+      note: `Grava em disco (${targetLabel}): ${files.join(', ')}. Permanece na pasta após encerrar a sessão até você apagar.`,
+    };
     return { previewId: id, agent: { id: input.agent.id, label: input.agent.label }, prompt, context: built.markdown,
       bytes: Buffer.byteLength(prompt) + Buffer.byteLength(built.markdown), contextBytes: Buffer.byteLength(built.markdown),
-      sections: built.sections, egress: { meetingContent: built.markdown !== '' }, workspaceLabel: workspace ? workspace.label : 'Nova pasta', redacted: built.redacted };
+      sections: built.sections, egress: { meetingContent: built.markdown !== '' }, workspaceLabel: workspace ? workspace.label : 'Nova pasta', redacted: built.redacted,
+      persistence };
   }
 
   /** Nome de pasta livre agora (e não reservado por outra prévia): o prompt mostrado já traz o caminho final. */

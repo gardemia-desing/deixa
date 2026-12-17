@@ -69,3 +69,17 @@ test('redactForRemote redige CPF e CNPJ (formatados e crus validos) sem falso po
   assert.match(checked.prompt.user, /12345678901/);
   assert.match(checked.prompt.user, /1734440000000/);
 });
+
+test('sessão local (ollama) envia zero conteúdo para fora de 127.0.0.1 e recusa host externo', async () => {
+  const { createProvider } = await import('../src/providers/index.js');
+  const seenUrls = [];
+  const fakeFetch = async (url) => {
+    seenUrls.push(String(url));
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const local = createProvider({ provider: 'ollama', model: 'gemma4:12b-it-qat' }, { fetchImpl: fakeFetch });
+  await local.complete({ system: 's', user: 'transcricao privada da reuniao' });
+  assert.equal(seenUrls.length, 1);
+  assert.match(seenUrls[0], /^http:\/\/127\.0\.0\.1:11434\//);
+  assert.throws(() => createProvider({ provider: 'ollama', baseUrl: 'https://api.deepseek.com/v1', model: 'gemma4:12b-it-qat' }), /não permitido/);
+});

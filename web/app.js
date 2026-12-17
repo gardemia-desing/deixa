@@ -1350,6 +1350,7 @@ const agentEls = {
   previewButton: document.getElementById('agent-preview-button'),
   preview: document.getElementById('agent-preview'),
   notes: document.getElementById('agent-notes'),
+  persistence: document.getElementById('agent-persistence'),
   prompt: document.getElementById('agent-prompt'),
   contextBlock: document.getElementById('agent-context-block'),
   context: document.getElementById('agent-context'),
@@ -1428,6 +1429,8 @@ function invalidatePreview() {
   agentState.preview = null;
   agentState.key = '';
   agentEls.preview.hidden = true;
+  agentEls.persistence.hidden = true;
+  agentEls.persistence.textContent = '';
   agentEls.egress.hidden = true;
   agentEls.accept.checked = false;
 }
@@ -1438,6 +1441,9 @@ function renderPreview() {
   agentEls.egress.hidden = !preview?.egress?.meetingContent;
   if (!preview) return;
   agentEls.notes.textContent = `${preview.agent.label} · ${preview.workspaceLabel} · ${agentPreviewNotes(preview).join(' · ')}`;
+  const persistenceNote = preview.persistence?.note ?? '';
+  agentEls.persistence.hidden = !persistenceNote;
+  agentEls.persistence.textContent = persistenceNote;
   agentEls.prompt.textContent = preview.prompt;
   agentEls.contextBlock.hidden = !preview.context;
   agentEls.context.textContent = preview.context;

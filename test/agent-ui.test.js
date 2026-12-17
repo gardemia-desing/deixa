@@ -188,4 +188,7 @@ test('web: Enter no campo de minutos não fecha o diálogo, Fechar trava no envi
   const css = read('web/styles.css');
   assert.match(css, /\.seg \{[^}]*min-height: var\(--target-sm\)/);
   assert.match(css, /#agent-minutes \{[^}]*min-height: var\(--target-sm\)/);
+  const html = read('web/index.html');
+  assert.match(html, /id="agent-persistence"/);
+  assert.match(app, /preview\.persistence\?\.note/);
 });

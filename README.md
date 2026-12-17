@@ -32,7 +32,9 @@ Most AI meeting tools send an awkward bot into your Zoom/Meet/Teams call, upload
 
 ---
 
-## What Ships in v0.3.0
+## What Ships in v0.3.1
+
+> **Maintenance highlights (`v0.3.1`):** explicit disk-persistence & retention disclosure for agent handoffs (`README.md`, `SECURITY.md`, and live preview UI), mod-11 CPF/CNPJ redaction in `src/egress-guard.js`, `deepseek-flash` low-latency preset (`reasoningEffort: 'none'`), Node 22 LTS + 26 test parity, and native macOS **About / GitHub / Report Issue** menu actions.
 
 ### 1. Secure Dual-Engine (`Local Gemma 4` default + `DeepSeek` opt-in for public calls)
 - Every session starts **100% local** using `gemma4:12b-it-qat` on a dedicated Ollama lane (`127.0.0.1:11435`) with full access to your local notes and `knowledge/confidencial/`.
@@ -139,7 +141,11 @@ DEEPSEEK_API_KEY="your-key" ./scripts/set-keychain-deepseek.sh
 ## Privacy & Security Model
 
 - **Manual capture only:** audio capture and automatic AI toggles start **OFF** on every launch.
-- **Ephemeral RAM-only sessions:** audio, transcripts, pasted prints, and visuals stay in memory and vanish on session reset or app exit. Only explicit exports (`Copy/Download minutes` or `Save decisions to KB`) write structured text.
+- **Local-only default (zero egress):** by default (`provider: ollama` on `127.0.0.1`), audio, Whisper transcription, Apple Vision OCR, BM25 knowledge retrieval, and LLM answers stay strictly on your Mac — **no meeting content leaves loopback**.
+- **Ephemeral RAM-only meeting state — and every explicit disk write:** audio, transcripts, pasted screenshots, and visuals stay in memory and vanish when you reset the session or close the app. The **only** paths that write meeting-derived text to disk are explicit user actions:
+  1. **Manual exports:** `Copy/Download minutes` (downloads Markdown via browser/WKWebView) and `Save decisions to KB` (writes structured Markdown into your configured knowledge folder).
+  2. **Explicit Agent Handoff (`⌘⇧A` / `Mandar para agente`, `src/agents.js`):** after you inspect the preview and explicitly approve sending meeting content, Deixa creates a `0700` folder (`agentes/<slug>` or `<workspace>/.deixa/<slug>` with `.gitignore` `*`) and writes `PEDIDO.md`, `PROMPT.txt`, optional `CONTEXTO.md` (only the sections you checked — `knowledge/confidencial/` items are omitted), and `abrir-agente.command`. **Retention:** these handoff files are **not deleted automatically** when the meeting session ends or the app closes; they stay on disk until you delete the folder.
+- **Automatic redaction boundaries (`src/egress-guard.js`):** when you opt into remote mode (`DeepSeek`) or agent handoff, Deixa applies best-effort redaction for common credential patterns, spoken passwords, and valid mod-11 CPF/CNPJ numbers plus your local `sensitive-guard.txt` blocklist. Automatic redaction is a **defense-in-depth safety net, not a guarantee** — never enable remote mode or cloud agents on regulated or confidential meetings.
 - **Strict loopback HTTP/SSE:** local server binds strictly to `127.0.0.1` with `HttpOnly` per-session token cookies, same-origin enforcement, and strict CSP (`script-src 'self'`).
 - **Confidential boundary enforced in code:** see [SECURITY.md](SECURITY.md) and [knowledge/confidencial/README.md](knowledge/confidencial/README.md).
 

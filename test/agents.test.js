@@ -658,3 +658,18 @@ test('referências confidenciais ficam fora do contexto: só a contagem aparece'
   const empty = await makeService(t, { session: only }).service.preview(req({ include: { ...NONE, context: true } }));
   assert.equal(empty.egress.meetingContent, false, 'só confidencial: nada da reunião vai');
 });
+
+test('prévia declara destino em disco, arquivos exatos e retenção manual antes do envio', async t => {
+  const { service } = makeService(t);
+  const plain = await service.preview(req({ include: NONE }));
+  assert.equal(plain.persistence.retention, 'manual_cleanup');
+  assert.match(plain.persistence.folder, /^agentes\/2026-12-10-1430-/);
+  assert.deepEqual(plain.persistence.files, ['PEDIDO.md', 'PROMPT.txt', 'abrir-agente.command']);
+  assert.match(plain.persistence.note, /Permanece na pasta após encerrar a sessão/);
+
+  const withCtx = await service.preview(req({ include: { ...NONE, transcript: true } }));
+  assert.deepEqual(withCtx.persistence.files, ['PEDIDO.md', 'PROMPT.txt', 'CONTEXTO.md', 'abrir-agente.command']);
+  const launched = await service.launch({ previewId: withCtx.previewId, confirmEgress: true });
+  assert.deepEqual(launched.files, withCtx.persistence.files);
+  assert.equal(launched.folder, withCtx.persistence.folder);
+});
